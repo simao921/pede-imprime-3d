@@ -5,10 +5,8 @@ import Link from 'next/link';
 import { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
   ChevronDown,
+  ChevronRight,
   Heart,
   Minus,
   Plus,
@@ -24,6 +22,8 @@ import { Reveal } from '@/components/motion/Reveal';
 import { useCart } from '@/lib/store/cartStore';
 import { useWishlist } from '@/lib/store/wishlistStore';
 import { toast } from '@/components/ui/Toaster';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
 
 type Props = { product: Product; related: Product[] };
 
@@ -52,9 +52,7 @@ export function ProductDetail({ product, related }: Props) {
         '@type': 'Offer',
         priceCurrency: 'EUR',
         price: product.price,
-        availability: product.inStock
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock',
+        availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         url: `https://pedeimprime3d.pt/produtos/${product.slug}`,
       },
       aggregateRating: {
@@ -68,37 +66,18 @@ export function ProductDetail({ product, related }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <div className="pt-28 md:pt-36">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <section className="pt-28 md:pt-36">
         <div className="container-x">
-          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink-300">
-            <ol className="flex items-center gap-2">
-              <li><Link href="/" className="hover:text-white">Home</Link></li>
-              <li aria-hidden>·</li>
-              <li><Link href="/produtos" className="hover:text-white">Produtos</Link></li>
-              <li aria-hidden>·</li>
-              <li className="text-brand-300">{product.category}</li>
-              <li aria-hidden>·</li>
-              <li className="text-white line-clamp-1">{product.name}</li>
-            </ol>
-          </nav>
+          <Breadcrumb product={product} />
 
-          <Link
-            href="/produtos"
-            className="inline-flex items-center gap-2 text-sm text-ink-200 transition hover:text-white focus-ring"
-          >
-            <ArrowLeft size={14} /> Voltar ao catálogo
-          </Link>
-
-          <div className="mt-8 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-            {/* Gallery with zoom */}
-            <div className="flex flex-col gap-4">
+          <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+            {/* Gallery */}
+            <div className="flex flex-col gap-3">
               <div
                 ref={imgRef}
-                className="relative overflow-hidden rounded-[28px] border border-white/8 bg-ink-900"
+                className="relative overflow-hidden rounded-2xl border border-white/8 bg-ink-900"
                 onMouseEnter={() => setZoom((z) => ({ ...z, active: true }))}
                 onMouseLeave={() => setZoom((z) => ({ ...z, active: false }))}
                 onMouseMove={(e) => {
@@ -116,7 +95,7 @@ export function ProductDetail({ product, related }: Props) {
                     initial={{ opacity: 0, scale: 1.02 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     className="relative aspect-[4/5]"
                   >
                     <Image
@@ -124,9 +103,9 @@ export function ProductDetail({ product, related }: Props) {
                       alt={`${product.name} — vista ${active + 1}`}
                       fill
                       sizes="(min-width: 1024px) 55vw, 100vw"
-                      className="object-cover transition duration-300"
+                      className="object-cover transition-transform duration-300"
                       style={{
-                        transform: zoom.active ? 'scale(1.6)' : 'scale(1)',
+                        transform: zoom.active ? 'scale(1.55)' : 'scale(1)',
                         transformOrigin: `${zoom.x}% ${zoom.y}%`,
                       }}
                       priority
@@ -135,192 +114,130 @@ export function ProductDetail({ product, related }: Props) {
                   </motion.div>
                 </AnimatePresence>
                 {product.badge && (
-                  <span className="absolute left-6 top-6 rounded-full bg-brand-500 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-glow">
-                    {product.badge}
-                  </span>
+                  <Badge tone="brand" dot className="absolute left-5 top-5">{product.badge}</Badge>
                 )}
-                <span className="pointer-events-none absolute bottom-6 right-6 hidden rounded-full bg-black/50 px-3 py-1 text-[11px] text-white/80 backdrop-blur md:inline-block">
-                  Passe o rato para ampliar
-                </span>
               </div>
 
               {product.gallery.length > 1 && (
-                <div className="flex gap-3 overflow-x-auto pb-2">
+                <div className="flex gap-2 overflow-x-auto pb-1">
                   {product.gallery.map((src, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setActive(i)}
                       aria-label={`Ver imagem ${i + 1}`}
-                      className={`relative aspect-square w-20 shrink-0 overflow-hidden rounded-xl border transition focus-ring ${
-                        i === active ? 'border-brand-500 ring-2 ring-brand-500/40' : 'border-white/10 hover:border-white/25'
+                      className={`relative aspect-square w-16 shrink-0 overflow-hidden rounded-lg border transition focus-ring ${
+                        i === active ? 'border-brand-500 ring-2 ring-brand-500/30' : 'border-white/8 hover:border-white/25'
                       }`}
                     >
-                      <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+                      <Image src={src} alt="" fill sizes="64px" className="object-cover" />
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Details */}
-            <div className="flex flex-col gap-6">
-              <Reveal>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="section-label">{product.category}</span>
-                  <span className="inline-flex items-center gap-1 text-sm text-ink-200">
-                    <Star size={14} className="fill-brand-500 text-brand-500" />
-                    {product.rating.toFixed(1)}
-                    <span className="text-ink-300">· {product.reviewsCount} avaliações</span>
+            {/* Sticky info */}
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <div className="flex flex-col gap-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="brand" size="xs">{product.category}</Badge>
+                  <span className="inline-flex items-center gap-1 text-xs text-ink-200">
+                    <Star size={12} className="fill-brand-500 text-brand-500" />
+                    {product.rating.toFixed(1)} · {product.reviewsCount} avaliações
                   </span>
-                  <span className="text-xs text-ink-300">SKU {product.sku}</span>
+                  <span className="text-[11px] uppercase tracking-[0.18em] text-ink-300">SKU · {product.sku}</span>
                 </div>
-              </Reveal>
 
-              <Reveal delay={0.05}>
-                <h1 className="font-display text-display-lg font-semibold leading-tight tracking-tight text-white">
+                <h1 className="font-display text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-tight text-white">
                   {product.name}
                 </h1>
-              </Reveal>
-              <Reveal delay={0.1}>
-                <p className="text-lg leading-relaxed text-ink-200">{product.tagline}</p>
-              </Reveal>
+                <p className="text-base leading-relaxed text-ink-200">{product.tagline}</p>
 
-              <Reveal delay={0.12}>
-                <div className="flex items-end gap-4 rounded-2xl border border-white/8 bg-white/[0.02] p-5">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.22em] text-ink-300">Preço</div>
-                    <div className="mt-1 flex items-baseline gap-3">
-                      <span className="font-display text-4xl font-semibold text-white">
-                        {formatEUR(product.price)}
-                      </span>
-                      {product.compareAt && (
-                        <span className="text-lg text-ink-300 line-through">
-                          {formatEUR(product.compareAt)}
-                        </span>
-                      )}
+                <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-[0.2em] text-ink-300">Preço</div>
+                      <div className="mt-1 flex items-baseline gap-3">
+                        <span className="font-display text-3xl font-semibold text-white">{formatEUR(product.price)}</span>
+                        {product.compareAt && (
+                          <span className="text-sm text-ink-300 line-through">{formatEUR(product.compareAt)}</span>
+                        )}
+                      </div>
                     </div>
+                    <Badge tone={product.inStock ? 'success' : 'warning'} dot>
+                      {product.inStock ? `${product.stock} em stock` : 'Sob encomenda'}
+                    </Badge>
                   </div>
-                  <span className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-                    product.inStock
-                      ? 'bg-emerald-500/15 text-emerald-300'
-                      : 'bg-amber-500/15 text-amber-300'
-                  }`}>
-                    <span className={`h-1.5 w-1.5 rounded-full ${product.inStock ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-                    {product.inStock ? `Em stock — ${product.stock} unidades` : 'Sob encomenda'}
-                  </span>
                 </div>
-              </Reveal>
 
-              {product.materials.length > 0 && (
-                <Reveal delay={0.15}>
-                  <div>
-                    <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-ink-300">
-                      Material
-                    </div>
-                    <div className="flex flex-wrap gap-2">
+                {product.materials.length > 0 && (
+                  <FieldGroup label="Material">
+                    <div className="flex flex-wrap gap-1.5">
                       {product.materials.map((m) => (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => setMaterial(m.name)}
-                          className={`rounded-full border px-3.5 py-1.5 text-sm transition ${
-                            material === m.name
-                              ? 'border-brand-500 bg-brand-500/15 text-white'
-                              : 'border-white/10 bg-white/[0.03] text-ink-100 hover:border-white/25'
-                          }`}
-                        >
+                        <ChipButton key={m.id} active={material === m.name} onClick={() => setMaterial(m.name)}>
                           {m.name}
-                        </button>
+                        </ChipButton>
                       ))}
                     </div>
-                  </div>
-                </Reveal>
-              )}
+                  </FieldGroup>
+                )}
 
-              {product.colors.length > 0 && (
-                <Reveal delay={0.18}>
-                  <div>
-                    <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-ink-300">
-                      Cor
-                    </div>
-                    <div className="flex flex-wrap gap-3">
+                {product.colors.length > 0 && (
+                  <FieldGroup label={`Cor · ${color}`}>
+                    <div className="flex flex-wrap gap-2">
                       {product.colors.map((c) => (
                         <button
                           key={c.id}
                           type="button"
                           onClick={() => setColor(c.name)}
                           aria-label={c.name}
-                          className={`group relative grid h-11 w-11 place-items-center rounded-full ring-2 transition ${
+                          className={`grid h-9 w-9 place-items-center rounded-full ring-2 transition ${
                             color === c.name ? 'ring-brand-500' : 'ring-white/10 hover:ring-white/25'
                           }`}
                         >
-                          <span
-                            className="h-8 w-8 rounded-full border border-white/10"
-                            style={{ background: c.hex }}
-                          />
+                          <span className="h-6 w-6 rounded-full border border-white/10" style={{ background: c.hex }} />
                         </button>
                       ))}
                     </div>
-                    <div className="mt-2 text-xs text-ink-200">Selecionado: <span className="text-white">{color}</span></div>
-                  </div>
-                </Reveal>
-              )}
+                  </FieldGroup>
+                )}
 
-              <Reveal delay={0.2}>
-                <ul className="grid gap-3">
-                  {product.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-3 text-[15px] text-ink-100">
-                      <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-500/15 text-brand-300 ring-1 ring-brand-500/30">
-                        <Check size={12} />
-                      </span>
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-
-              <Reveal delay={0.25}>
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-2 pt-1">
                   <div className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] p-1">
                     <button
                       type="button"
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      aria-label="Diminuir quantidade"
-                      className="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white/8 focus-ring"
+                      aria-label="Diminuir"
+                      className="grid h-9 w-9 place-items-center rounded-full text-white transition hover:bg-white/8 focus-ring"
                     >
-                      <Minus size={14} />
+                      <Minus size={13} />
                     </button>
-                    <span className="w-10 text-center font-display text-lg font-semibold text-white">{qty}</span>
+                    <span className="w-9 text-center font-display text-base font-semibold text-white">{qty}</span>
                     <button
                       type="button"
                       onClick={() => setQty((q) => q + 1)}
-                      aria-label="Aumentar quantidade"
-                      className="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white/8 focus-ring"
+                      aria-label="Aumentar"
+                      className="grid h-9 w-9 place-items-center rounded-full text-white transition hover:bg-white/8 focus-ring"
                     >
-                      <Plus size={14} />
+                      <Plus size={13} />
                     </button>
                   </div>
-
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => {
                       add({
-                        slug: product.slug,
-                        name: product.name,
-                        image: product.image,
-                        price: product.price,
-                        qty,
-                        color,
-                        material,
+                        slug: product.slug, name: product.name, image: product.image,
+                        price: product.price, qty, color, material,
                       });
                       toast({ title: 'Adicionado ao carrinho', body: `${product.name} × ${qty}` });
                     }}
                     disabled={!product.inStock}
-                    className="btn-primary"
+                    size="lg"
+                    leading={<ShoppingBag size={16} />}
+                    className="flex-1 min-w-[220px]"
                   >
-                    <ShoppingBag size={16} /> Adicionar — {formatEUR(product.price * qty)}
-                  </button>
+                    Adicionar · {formatEUR(product.price * qty)}
+                  </Button>
                   <button
                     type="button"
                     onClick={() => {
@@ -330,49 +247,54 @@ export function ProductDetail({ product, related }: Props) {
                         body: product.name,
                       });
                     }}
-                    aria-label="Guardar na wishlist"
+                    aria-label="Wishlist"
                     className={`grid h-12 w-12 place-items-center rounded-full border transition focus-ring ${
                       has(product.slug)
                         ? 'border-brand-500 bg-brand-500/15 text-brand-300'
                         : 'border-white/10 bg-white/[0.04] text-white hover:border-white/25'
                     }`}
                   >
-                    <Heart size={18} className={has(product.slug) ? 'fill-brand-500' : ''} />
+                    <Heart size={16} className={has(product.slug) ? 'fill-brand-500' : ''} />
                   </button>
                 </div>
-              </Reveal>
 
-              <Reveal delay={0.28}>
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  <Feature Icon={Truck} title="Envio 24h" sub="Envio CTT · Portugal" />
-                  <Feature Icon={ShieldCheck} title="Garantia 2 anos" sub="Peças e mão-de-obra" />
-                  <Feature Icon={Sparkles} title="Setup incluído" sub="Chamada com engenheiro" />
-                </div>
-              </Reveal>
-
-              <Reveal delay={0.32}>
-                <ul className="mt-2 grid grid-cols-3 gap-3 text-center text-xs text-ink-200">
+                <ul className="mt-2 grid grid-cols-3 gap-2 rounded-2xl border border-white/8 bg-white/[0.02] p-3 text-center text-xs">
                   <MiniStat label="Peso" value={`${(product.weightGrams / 1000).toFixed(product.weightGrams >= 1000 ? 1 : 2)} kg`} />
-                  <MiniStat label="Produção" value={product.productionDays === 0 ? 'Imediato' : `${product.productionDays} dia${product.productionDays > 1 ? 's' : ''}`} />
-                  <MiniStat label="Stock" value={`${product.stock} und`} />
+                  <MiniStat label="Produção" value={product.productionDays === 0 ? 'Imediato' : `${product.productionDays}d`} />
+                  <MiniStat label="Envio" value="24h" />
                 </ul>
-              </Reveal>
+
+                <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] text-ink-300">
+                  <PerkPill Icon={Truck} label="Envio 24h" />
+                  <PerkPill Icon={ShieldCheck} label="Garantia 2 anos" />
+                  <PerkPill Icon={Sparkles} label="Setup incluído" />
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Description + specs */}
-          <section className="mt-24 grid gap-14 lg:grid-cols-[1.2fr_1fr]">
+          {/* Body: description + specs */}
+          <div className="mt-24 grid gap-12 lg:grid-cols-[1.35fr_1fr]">
             <Reveal>
               <div>
-                <h2 className="font-display text-3xl font-semibold text-white">Descrição</h2>
-                <p className="mt-5 text-lg leading-relaxed text-ink-100">{product.description}</p>
+                <h2 className="font-display text-2xl font-semibold text-white">Descrição</h2>
+                <p className="mt-4 text-base leading-relaxed text-ink-100">{product.description}</p>
+
+                <ul className="mt-6 grid gap-2">
+                  {product.highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-3 text-[14.5px] text-ink-100">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-brand-400" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
 
                 {product.materials.length > 0 && (
-                  <div className="mt-8">
+                  <div className="mt-10">
                     <h3 className="font-display text-lg font-semibold text-white">Materiais compatíveis</h3>
                     <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                       {product.materials.map((m) => (
-                        <li key={m.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+                        <li key={m.id} className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
                           <div className="font-medium text-white">{m.name}</div>
                           <div className="mt-1 text-sm text-ink-200">{m.description}</div>
                         </li>
@@ -382,50 +304,47 @@ export function ProductDetail({ product, related }: Props) {
                 )}
               </div>
             </Reveal>
+
             <Reveal delay={0.1}>
-              <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-8">
-                <h2 className="font-display text-2xl font-semibold text-white">Especificações</h2>
-                <dl className="mt-6 divide-y divide-white/6">
+              <aside className="rounded-2xl border border-white/8 bg-white/[0.02] p-6 md:p-8">
+                <h2 className="font-display text-xl font-semibold text-white">Especificações</h2>
+                <dl className="mt-5 divide-y divide-white/6">
                   {product.specs.map((s) => (
-                    <div key={s.label} className="flex items-start justify-between gap-6 py-3.5">
+                    <div key={s.label} className="flex items-start justify-between gap-6 py-3">
                       <dt className="text-sm text-ink-300">{s.label}</dt>
-                      <dd className="text-right text-[15px] font-medium text-white">{s.value}</dd>
+                      <dd className="text-right text-sm font-medium text-white">{s.value}</dd>
                     </div>
                   ))}
                 </dl>
-              </div>
+              </aside>
             </Reveal>
-          </section>
+          </div>
 
           {/* Reviews */}
           <section className="mt-24">
             <div className="flex items-end justify-between gap-6">
-              <h2 className="font-display text-3xl font-semibold text-white">Avaliações</h2>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white">
-                <Star size={16} className="fill-brand-500 text-brand-500" />
-                {product.rating.toFixed(1)} <span className="text-ink-300">/ 5</span>
-              </div>
+              <h2 className="font-display text-2xl font-semibold text-white">Avaliações</h2>
+              <Badge tone="brand" size="sm">
+                <Star size={12} className="fill-brand-500 text-brand-500" />
+                {product.rating.toFixed(1)} / 5
+              </Badge>
             </div>
             {product.reviews.length === 0 ? (
-              <p className="mt-6 text-ink-200">
+              <p className="mt-6 rounded-2xl border border-white/8 bg-white/[0.02] p-6 text-sm text-ink-200">
                 Ainda sem avaliações. Seja o primeiro a partilhar a sua experiência.
               </p>
             ) : (
-              <ul className="mt-8 grid gap-4 md:grid-cols-2">
+              <ul className="mt-6 grid gap-4 md:grid-cols-2">
                 {product.reviews.map((r) => (
-                  <li key={r.id} className="rounded-3xl border border-white/8 bg-white/[0.02] p-6">
+                  <li key={r.id} className="rounded-2xl border border-white/8 bg-white/[0.02] p-6">
                     <div className="flex items-center gap-2">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} size={14} className={i < r.rating ? 'fill-brand-500 text-brand-500' : 'text-white/20'} />
+                        <Star key={i} size={13} className={i < r.rating ? 'fill-brand-500 text-brand-500' : 'text-white/20'} />
                       ))}
-                      {r.verified && (
-                        <span className="ml-2 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-300">
-                          Compra verificada
-                        </span>
-                      )}
+                      {r.verified && <Badge tone="success" size="xs" className="ml-2">Compra verificada</Badge>}
                     </div>
-                    <h3 className="mt-3 font-display text-lg font-semibold text-white">{r.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-ink-100">{r.body}</p>
+                    <h3 className="mt-3 font-display text-base font-semibold text-white">{r.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-100">{r.body}</p>
                     <div className="mt-4 text-xs text-ink-300">{r.author} · {new Date(r.date).toLocaleDateString('pt-PT')}</div>
                   </li>
                 ))}
@@ -433,11 +352,10 @@ export function ProductDetail({ product, related }: Props) {
             )}
           </section>
 
-          {/* FAQ */}
           {product.faq.length > 0 && (
-            <section className="mt-24">
-              <h2 className="font-display text-3xl font-semibold text-white">Perguntas frequentes</h2>
-              <div className="mt-8 divide-y divide-white/6 rounded-3xl border border-white/8 bg-white/[0.02]">
+            <section className="mt-20">
+              <h2 className="font-display text-2xl font-semibold text-white">Perguntas frequentes</h2>
+              <div className="mt-6 divide-y divide-white/6 overflow-hidden rounded-2xl border border-white/8 bg-white/[0.02]">
                 {product.faq.map((f, i) => (
                   <FaqRow key={i} q={f.q} a={f.a} defaultOpen={i === 0} />
                 ))}
@@ -448,40 +366,78 @@ export function ProductDetail({ product, related }: Props) {
           {related.length > 0 && (
             <section className="mt-24">
               <div className="flex items-end justify-between gap-6">
-                <h2 className="font-display text-3xl font-semibold text-white">Também vai gostar</h2>
-                <Link href="/produtos" className="inline-flex items-center gap-1 text-sm text-brand-300 hover:text-brand-200">
-                  Ver catálogo <ArrowRight size={14} />
-                </Link>
+                <h2 className="font-display text-2xl font-semibold text-white">Também vai gostar</h2>
+                <Link href="/produtos" className="text-sm text-brand-300 hover:text-brand-200">Ver catálogo →</Link>
               </div>
-              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {related.map((p) => (
                   <ProductCard key={p.slug} product={p} />
                 ))}
               </div>
             </section>
           )}
+
+          <div className="h-24" />
         </div>
-      </div>
+      </section>
     </>
   );
 }
 
-function Feature({ Icon, title, sub }: { Icon: any; title: string; sub: string }) {
+function Breadcrumb({ product }: { product: Product }) {
   return (
-    <div className="glass rounded-2xl p-4">
-      <Icon size={16} className="text-brand-400" />
-      <div className="mt-2 text-sm font-medium text-white">{title}</div>
-      <div className="text-xs text-ink-300">{sub}</div>
+    <nav aria-label="Breadcrumb" className="text-xs text-ink-300">
+      <ol className="flex flex-wrap items-center gap-1.5">
+        <li><Link href="/" className="hover:text-white">Home</Link></li>
+        <li aria-hidden><ChevronRight size={12} /></li>
+        <li><Link href="/produtos" className="hover:text-white">Produtos</Link></li>
+        <li aria-hidden><ChevronRight size={12} /></li>
+        <li className="text-brand-300">{product.category}</li>
+        <li aria-hidden><ChevronRight size={12} /></li>
+        <li className="line-clamp-1 text-white">{product.name}</li>
+      </ol>
+    </nav>
+  );
+}
+
+function FieldGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-ink-300">{label}</div>
+      {children}
     </div>
+  );
+}
+
+function ChipButton({ active, onClick, children }: { active?: boolean; onClick?: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-full border px-3 py-1.5 text-xs transition ${
+        active ? 'border-brand-500 bg-brand-500/15 text-white' : 'border-white/10 bg-white/[0.02] text-ink-100 hover:border-white/25'
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <li className="rounded-2xl border border-white/8 bg-white/[0.02] p-3">
-      <div className="text-[10px] uppercase tracking-[0.22em] text-ink-300">{label}</div>
-      <div className="mt-1 font-display text-base font-semibold text-white">{value}</div>
+    <li className="py-1">
+      <div className="text-[10px] uppercase tracking-[0.18em] text-ink-300">{label}</div>
+      <div className="mt-1 font-display text-sm font-semibold text-white">{value}</div>
     </li>
+  );
+}
+
+function PerkPill({ Icon, label }: { Icon: any; label: string }) {
+  return (
+    <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/8 bg-white/[0.02] px-2.5 py-1.5">
+      <Icon size={12} className="text-brand-400" />
+      <span className="text-[11px] font-medium text-ink-100">{label}</span>
+    </div>
   );
 }
 
@@ -492,14 +448,11 @@ function FaqRow({ q, a, defaultOpen }: { q: string; a: string; defaultOpen?: boo
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left text-white transition hover:bg-white/[0.03] focus-ring"
+        className="flex w-full items-center justify-between gap-6 px-5 py-4 text-left text-white transition hover:bg-white/[0.03] focus-ring"
         aria-expanded={open}
       >
-        <span className="font-display text-base font-semibold">{q}</span>
-        <ChevronDown
-          size={16}
-          className={`shrink-0 text-ink-200 transition-transform ${open ? 'rotate-180' : ''}`}
-        />
+        <span className="text-sm font-semibold">{q}</span>
+        <ChevronDown size={14} className={`shrink-0 text-ink-200 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -507,10 +460,10 @@ function FaqRow({ q, a, defaultOpen }: { q: string; a: string; defaultOpen?: boo
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <p className="px-6 pb-5 text-[15px] leading-relaxed text-ink-100">{a}</p>
+            <p className="px-5 pb-5 text-sm leading-relaxed text-ink-100">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>

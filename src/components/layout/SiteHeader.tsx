@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, ShoppingBag, User, X } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { useCart } from '@/lib/store/cartStore';
 import { useAuth } from '@/lib/store/authStore';
@@ -25,37 +26,35 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  useEffect(() => { setOpen(false); }, [pathname]);
 
   return (
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-all duration-500',
-        scrolled ? 'py-3' : 'py-5',
+        scrolled ? 'py-2.5' : 'py-4',
       )}
     >
       <div className="container-x">
         <div
           className={cn(
-            'flex items-center justify-between gap-6 rounded-2xl transition-all duration-500',
+            'flex h-14 items-center justify-between gap-6 rounded-full px-3 transition-all duration-500',
             scrolled
-              ? 'glass-strong px-4 py-2.5 shadow-card'
-              : 'px-2 py-2',
+              ? 'border border-white/8 bg-ink-950/70 backdrop-blur-xl shadow-[0_20px_60px_-30px_rgba(0,0,0,0.6)]'
+              : 'border border-transparent',
           )}
         >
-          <Link href="/" className="focus-ring" aria-label="Pede Imprime 3D — Home">
+          <Link href="/" className="focus-ring rounded-full pr-3 pl-1" aria-label="Pede Imprime 3D">
             <BrandLogo />
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Navegação principal">
+          <nav className="hidden items-center gap-0.5 md:flex" aria-label="Navegação principal">
             {NAV.map((item) => {
               const active = pathname === item.href;
               return (
@@ -63,14 +62,14 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'relative rounded-full px-4 py-2 text-sm font-medium transition-colors focus-ring',
-                    active ? 'text-white' : 'text-ink-200 hover:text-white',
+                    'relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus-ring',
+                    active ? 'text-white' : 'text-ink-100 hover:text-white',
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full bg-white/8 ring-1 ring-white/10"
+                      className="absolute inset-0 rounded-full bg-white/10 ring-1 ring-white/10"
                       transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                     />
                   )}
@@ -80,52 +79,50 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Link
               href="/carrinho"
               aria-label={`Carrinho — ${count} artigos`}
-              className="relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white transition hover:border-white/25 focus-ring"
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white transition hover:border-white/25 focus-ring"
             >
-              <ShoppingBag size={16} />
-              {count > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-brand-500 px-1 text-[10px] font-semibold text-white shadow-glow">
-                  {count > 99 ? '99+' : count}
-                </span>
-              )}
+              <ShoppingBag size={15} />
+              <AnimatePresence>
+                {count > 0 && (
+                  <motion.span
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.5, opacity: 0 }}
+                    className="absolute -right-1 -top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-brand-500 px-1 text-[10px] font-semibold text-white shadow-[0_0_10px_rgba(255,92,0,0.6)]"
+                  >
+                    {count > 99 ? '99+' : count}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </Link>
+
             {user ? (
-              <Link
-                href="/area-cliente"
-                className="hidden items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-glow transition hover:shadow-[0_20px_60px_-15px_rgba(255,92,0,0.7)] md:inline-flex focus-ring"
-              >
-                <User size={16} />
+              <Button href="/area-cliente" size="sm" leading={<User size={14} />} className="hidden md:inline-flex">
                 {user.name.split(' ')[0]}
-              </Link>
+              </Button>
             ) : (
               <>
-                <Link
-                  href="/login"
-                  className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-ink-100 transition hover:border-white/20 hover:bg-white/[0.07] md:inline-flex focus-ring"
-                >
-                  <User size={16} /> Login
-                </Link>
-                <Link
-                  href="/registar"
-                  className="hidden items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-glow transition hover:shadow-[0_20px_60px_-15px_rgba(255,92,0,0.7)] md:inline-flex focus-ring"
-                >
+                <Button href="/login" variant="ghost" size="sm" className="hidden md:inline-flex">
+                  Entrar
+                </Button>
+                <Button href="/registar" size="sm" className="hidden md:inline-flex">
                   Criar conta
-                </Link>
+                </Button>
               </>
             )}
 
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white md:hidden focus-ring"
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white md:hidden focus-ring"
               aria-label={open ? 'Fechar menu' : 'Abrir menu'}
               aria-expanded={open}
             >
-              {open ? <X size={18} /> : <Menu size={18} />}
+              {open ? <X size={16} /> : <Menu size={16} />}
             </button>
           </div>
         </div>
@@ -134,20 +131,20 @@ export function SiteHeader() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22 }}
             className="container-x md:hidden"
           >
-            <div className="mt-3 rounded-2xl glass-strong p-3">
+            <div className="mt-2 rounded-2xl border border-white/10 bg-ink-950/85 p-3 backdrop-blur-xl">
               <ul className="flex flex-col">
                 {NAV.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       className={cn(
-                        'flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition',
+                        'flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition',
                         pathname === item.href
                           ? 'bg-white/8 text-white'
                           : 'text-ink-100 hover:bg-white/5',
@@ -160,12 +157,8 @@ export function SiteHeader() {
                 ))}
               </ul>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <Link href="/login" className="btn-ghost justify-center">
-                  <User size={16} /> Login
-                </Link>
-                <Link href="/registar" className="btn-primary justify-center">
-                  Registar
-                </Link>
+                <Button href="/login" variant="ghost" size="sm" className="justify-center">Entrar</Button>
+                <Button href="/registar" size="sm" className="justify-center">Criar conta</Button>
               </div>
             </div>
           </motion.div>

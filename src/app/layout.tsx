@@ -2,9 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
-import { SiteHeader } from '@/components/layout/SiteHeader';
-import { SiteFooter } from '@/components/layout/SiteFooter';
-import { ScrollProgress } from '@/components/motion/ScrollProgress';
+import { PublicHeader, PublicFooter } from '@/components/layout/PublicChrome';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { Toaster } from '@/components/ui/Toaster';
 
@@ -95,10 +93,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <AppProviders>
           <SmoothScroll>
-            <ScrollProgress />
-            <SiteHeader />
+            <PublicHeader />
             <main id="main">{children}</main>
-            <SiteFooter />
+            <PublicFooter />
           </SmoothScroll>
           <Toaster />
         </AppProviders>
