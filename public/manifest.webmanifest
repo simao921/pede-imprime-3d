@@ -1,0 +1,12 @@
+{
+  "name": "Pede Imprime 3D",
+  "short_name": "Pede Imprime 3D",
+  "description": "E-commerce premium de impressão 3D, prototipagem e fabrico aditivo em Portugal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#ff5c00",
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any maskable" }
+  ]
+}
