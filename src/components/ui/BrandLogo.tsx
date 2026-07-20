@@ -20,7 +20,7 @@ export function BrandLogo({ className, mono = false }: { className?: string; mon
           Pede Imprime <span className="text-gradient-brand">3D</span>
         </span>
         <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.22em] text-ink-300">
-          Additive · Portugal
+          Pede · Imprime · Recebe
         </span>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PRODUCTS, getProduct } from '@/lib/products';
+import { PRODUCTS, getProduct, getRelated } from '@/lib/products';
 import { ProductDetail } from '@/components/sections/ProductDetail';
 
 type Params = { slug: string };
@@ -16,7 +16,7 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
     title: p.name,
     description: p.tagline,
     openGraph: {
-      title: p.name,
+      title: `${p.name} · Pede Imprime 3D`,
       description: p.tagline,
       images: [{ url: p.image, alt: p.name }],
     },
@@ -26,5 +26,6 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
 export default function ProdutoDetailPage({ params }: { params: Params }) {
   const product = getProduct(params.slug);
   if (!product) notFound();
-  return <ProductDetail product={product} />;
+  const related = getRelated(params.slug);
+  return <ProductDetail product={product} related={related} />;
 }

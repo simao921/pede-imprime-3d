@@ -10,9 +10,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/produtos',
     '/servicos',
     '/contacto',
+    '/carrinho',
+    '/checkout',
     '/login',
     '/registar',
+    '/recuperar-password',
     '/area-cliente',
+    '/termos',
+    '/privacidade',
+    '/cookies',
   ].map((r) => ({ url: `${BASE}${r}`, lastModified: now, changeFrequency: 'weekly' as const, priority: r === '' ? 1 : 0.8 }));
 
   const products = PRODUCTS.map((p) => ({

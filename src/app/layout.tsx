@@ -2,10 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
-import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ScrollProgress } from '@/components/motion/ScrollProgress';
+import { AppProviders } from '@/components/providers/AppProviders';
+import { Toaster } from '@/components/ui/Toaster';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -92,13 +93,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Saltar para o conteúdo
         </a>
-        <LoadingScreen />
-        <SmoothScroll>
-          <ScrollProgress />
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
-        </SmoothScroll>
+        <AppProviders>
+          <SmoothScroll>
+            <ScrollProgress />
+            <SiteHeader />
+            <main id="main">{children}</main>
+            <SiteFooter />
+          </SmoothScroll>
+          <Toaster />
+        </AppProviders>
       </body>
     </html>
   );

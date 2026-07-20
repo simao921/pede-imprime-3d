@@ -7,6 +7,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, ShoppingBag, User, X } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { cn } from '@/lib/cn';
+import { useCart } from '@/lib/store/cartStore';
+import { useAuth } from '@/lib/store/authStore';
 
 const NAV = [
   { href: '/', label: 'Home' },
@@ -17,6 +19,8 @@ const NAV = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { count } = useCart();
+  const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -78,19 +82,41 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/login"
-              className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-ink-100 transition hover:border-white/20 hover:bg-white/[0.07] md:inline-flex focus-ring"
-            >
-              <User size={16} />
-              Login
-            </Link>
-            <Link
-              href="/area-cliente"
-              className="hidden items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-glow transition hover:shadow-[0_20px_60px_-15px_rgba(255,92,0,0.7)] md:inline-flex focus-ring"
+              href="/carrinho"
+              aria-label={`Carrinho — ${count} artigos`}
+              className="relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white transition hover:border-white/25 focus-ring"
             >
               <ShoppingBag size={16} />
-              Área Cliente
+              {count > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-brand-500 px-1 text-[10px] font-semibold text-white shadow-glow">
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
             </Link>
+            {user ? (
+              <Link
+                href="/area-cliente"
+                className="hidden items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-glow transition hover:shadow-[0_20px_60px_-15px_rgba(255,92,0,0.7)] md:inline-flex focus-ring"
+              >
+                <User size={16} />
+                {user.name.split(' ')[0]}
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-ink-100 transition hover:border-white/20 hover:bg-white/[0.07] md:inline-flex focus-ring"
+                >
+                  <User size={16} /> Login
+                </Link>
+                <Link
+                  href="/registar"
+                  className="hidden items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-glow transition hover:shadow-[0_20px_60px_-15px_rgba(255,92,0,0.7)] md:inline-flex focus-ring"
+                >
+                  Criar conta
+                </Link>
+              </>
+            )}
 
             <button
               type="button"

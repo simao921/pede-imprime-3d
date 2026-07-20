@@ -53,7 +53,7 @@ export function HeroHome() {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
           className="section-label"
         >
-          <Sparkles size={12} /> Fabrico aditivo · 2026
+          <Sparkles size={12} /> Pede · Imprime · Recebe
         </motion.div>
 
         <h1 className="mt-6 font-display text-display-2xl font-semibold leading-[0.95] tracking-tight text-white max-w-6xl">

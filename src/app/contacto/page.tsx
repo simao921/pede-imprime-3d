@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const INFO = [
   { Icon: Mail, label: 'Email', value: 'ola@pedeimprime3d.pt', href: 'mailto:ola@pedeimprime3d.pt' },
   { Icon: Phone, label: 'Telefone', value: '+351 911 000 000', href: 'tel:+351911000000' },
-  { Icon: MapPin, label: 'Estúdio', value: 'Aveiro · Portugal' },
+  { Icon: MapPin, label: 'Estúdio', value: 'Alcochete · Portugal' },
   { Icon: Clock, label: 'Horário', value: 'Seg – Sex · 09h – 19h' },
 ];
 

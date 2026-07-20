@@ -42,7 +42,10 @@ export function SiteFooter() {
         <div className="grid gap-14 lg:grid-cols-[1.5fr_2fr]">
           <div>
             <BrandLogo />
-            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-ink-200">
+            <p className="mt-4 font-display text-xl font-semibold text-white">
+              <span className="text-gradient-brand">Pede.</span> Imprime. Recebe.
+            </p>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-200">
               Impressão 3D premium, prototipagem rápida e fabrico aditivo com engenharia
               portuguesa. Produzimos peças precisas, funcionais e prontas para o mundo real.
             </p>
@@ -64,7 +67,7 @@ export function SiteFooter() {
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/5 ring-1 ring-white/10">
                   <MapPin size={15} />
                 </span>
-                Aveiro · Portugal
+                Alcochete · Portugal
               </span>
             </div>
 
@@ -114,9 +117,9 @@ export function SiteFooter() {
         <div className="mt-8 flex flex-col items-start justify-between gap-4 text-sm text-ink-300 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Pede Imprime 3D. Todos os direitos reservados.</p>
           <div className="flex items-center gap-6">
-            <Link href="#" className="hover:text-white transition">Privacidade</Link>
-            <Link href="#" className="hover:text-white transition">Termos</Link>
-            <Link href="#" className="hover:text-white transition">Cookies</Link>
+            <Link href="/privacidade" className="hover:text-white transition">Privacidade</Link>
+            <Link href="/termos" className="hover:text-white transition">Termos</Link>
+            <Link href="/cookies" className="hover:text-white transition">Cookies</Link>
           </div>
         </div>
       </div>
